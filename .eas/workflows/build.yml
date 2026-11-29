@@ -10,7 +10,7 @@ jobs:
     type: build
     params:
       platform: ios
-      profile: production
+      profile: preview
   build_android:
     name: Build Android
     type: build
