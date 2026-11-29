@@ -1,4 +1,4 @@
-name: Build iOS App
+name: Build iOS
 
 on:
   push:
@@ -10,20 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v3
         with:
           node-version: 18
       
-      - name: Install dependencies
+      - name: Install deps
         run: npm install
       
-      - name: Setup Expo
-        uses: expo/expo-github-action@v8
-        with:
-          expo-version: latest
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install EAS
+        run: npm install -g eas-cli
       
-      - name: Build iOS
+      - name: Build
         run: eas build --platform ios --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
