@@ -8,6 +8,12 @@
       "android": {
         "buildType": "apk"
       }
+    },
+    "preview": {
+      "ios": {
+        "simulator": false,
+        "distribution": "internal"
+      }
     }
   }
 }
