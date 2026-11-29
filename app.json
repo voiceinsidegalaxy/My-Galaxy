@@ -19,6 +19,7 @@
       },
       "package": "com.vocalmixing.app"
     },
+    "owner": "voiceinsidegalaxy",
     "extra": {
       "eas": {
         "projectId": "8c9865ea-5dce-4b6f-a7a0-08e2b86c70f8"
