@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-  StyleSheet, Text, View, TextInput, Pressable, Alert, StatusBar, KeyboardAvoidingView, Platform, ScrollView
+  StyleSheet, Text, View, TextInput, Pressable, Alert, StatusBar, ScrollView, Platform
 } from 'react-native';
 
 const COLORS = {
@@ -17,10 +17,9 @@ const translations = {
     soon: "Скоро", profileTitle: "Профиль",
     statModules: "Модулей", statCards: "Карточек", statStreak: "Дней подряд",
     achievementsTitle: "Достижения", settingsTitle: "Настройки",
-    settingLang: "Язык", settingNickname: "Никнейм", settingReset: "Сбросить прогресс",
-    logout: "Сменить аккаунт",
+    settingLang: "Язык", logout: "Сменить аккаунт",
     achFirst: "Первый шаг", achPerfect: "Без ошибок", achMarathon: "Марафонец", achExplorer: "Исследователь",
-    confirmReset: "Сбросить весь прогресс?", confirmLogout: "Сменить аккаунт? Все данные будут удалены.",
+    confirmLogout: "Сменить аккаунт? Все данные будут удалены.",
     langName: "Русский", ok: "OK", cancel: "Отмена"
   },
   en: {
@@ -31,10 +30,9 @@ const translations = {
     soon: "Coming soon", profileTitle: "Profile",
     statModules: "Modules", statCards: "Cards", statStreak: "Day streak",
     achievementsTitle: "Achievements", settingsTitle: "Settings",
-    settingLang: "Language", settingNickname: "Nickname", settingReset: "Reset progress",
-    logout: "Change account",
+    settingLang: "Language", logout: "Change account",
     achFirst: "First step", achPerfect: "Flawless", achMarathon: "Marathoner", achExplorer: "Explorer",
-    confirmReset: "Reset all progress?", confirmLogout: "Change account? All data will be deleted.",
+    confirmLogout: "Change account? All data will be deleted.",
     langName: "English", ok: "OK", cancel: "Cancel"
   }
 };
@@ -71,20 +69,16 @@ export default function App() {
     ]);
   };
 
+  // Экран выбора языка
   if (currentScreen === 'lang') {
     return (
       <View style={styles.container}>
         <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
         <View style={styles.screen}>
           {Object.keys(translations).map((key) => (
-            <Pressable
-              key={key}
-              style={styles.choiceBtn}
-              onPress={() => selectLang(key)}
-            >
+            <Pressable key={key} style={styles.choiceBtn} onPress={() => selectLang(key)}>
               <Text style={styles.choiceBtnText}>
-                {key === 'ru' && 'Русский'}
-                {key === 'en' && 'English'}
+                {key === 'ru' && 'Русский'}{key === 'en' && 'English'}
               </Text>
             </Pressable>
           ))}
@@ -93,6 +87,7 @@ export default function App() {
     );
   }
 
+  // Экран никнейма
   if (currentScreen === 'nickname') {
     return (
       <View style={styles.container}>
@@ -101,20 +96,13 @@ export default function App() {
           <Text style={styles.title}>{t.nicknameTitle}</Text>
           <Text style={styles.subtitle}>{t.nicknameSubtitle}</Text>
           <TextInput
-            style={styles.input}
-            value={nicknameInput}
-            onChangeText={setNicknameInput}
-            placeholder={t.nicknamePlaceholder}
-            placeholderTextColor="#555"
-            maxLength={20}
-            onSubmitEditing={handleNicknameSubmit}
-            returnKeyType="done"
-            autoCapitalize="none"
+            style={styles.input} value={nicknameInput} onChangeText={setNicknameInput}
+            placeholder={t.nicknamePlaceholder} placeholderTextColor="#555" maxLength={20}
+            onSubmitEditing={handleNicknameSubmit} returnKeyType="done" autoCapitalize="none"
           />
           <Pressable
             style={[styles.actionBtn, nicknameInput.trim().length < 2 && styles.actionBtnDisabled]}
-            onPress={handleNicknameSubmit}
-            disabled={nicknameInput.trim().length < 2}
+            onPress={handleNicknameSubmit} disabled={nicknameInput.trim().length < 2}
           >
             <Text style={styles.actionBtnText}>{t.nicknameNext}</Text>
           </Pressable>
@@ -123,6 +111,7 @@ export default function App() {
     );
   }
 
+  // Главный экран
   if (currentScreen === 'home') {
     return (
       <View style={styles.container}>
@@ -146,22 +135,22 @@ export default function App() {
           </Pressable>
         </View>
 
-        <Pressable
-          style={styles.modalOverlay}
-          onPress={() => setModalVisible(false)}
-          visible={modalVisible}
-        >
-          <View style={styles.modalBox}>
-            <Text style={styles.modalText}>{t.soon}</Text>
-            <Pressable style={styles.modalClose} onPress={() => setModalVisible(false)}>
-              <Text style={styles.modalCloseText}>{t.ok}</Text>
-            </Pressable>
-          </View>
-        </Pressable>
+        {/* Модалка */}
+        {modalVisible && (
+          <Pressable style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
+            <View style={styles.modalBox}>
+              <Text style={styles.modalText}>{t.soon}</Text>
+              <Pressable style={styles.modalClose} onPress={() => setModalVisible(false)}>
+                <Text style={styles.modalCloseText}>{t.ok}</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        )}
       </View>
     );
   }
 
+  // Экран профиля
   if (currentScreen === 'profile') {
     return (
       <View style={styles.container}>
@@ -173,50 +162,32 @@ export default function App() {
             </Pressable>
             <Text style={styles.headerTitle}>{t.profileTitle}</Text>
           </View>
-
           <View style={styles.profileHeader}>
-            <View style={styles.avatarLarge}>
-              <Text style={styles.avatarText}>👤</Text>
-            </View>
+            <View style={styles.avatarLarge}><Text style={styles.avatarText}>👤</Text></View>
             <View style={styles.profileInfo}>
               <Text style={styles.profileName}>{nickname || 'User'}</Text>
               <Text style={styles.profileLang}>{t.langName}</Text>
             </View>
           </View>
-
           <View style={styles.statsGrid}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>{t.statModules}</Text>
-            </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>{t.statCards}</Text>
-            </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>{t.statStreak}</Text>
-            </View>
+            <View style={styles.statCard}><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>{t.statModules}</Text></View>
+            <View style={styles.statCard}><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>{t.statCards}</Text></View>
+            <View style={styles.statCard}><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>{t.statStreak}</Text></View>
           </View>
-
           <Text style={styles.sectionTitle}>{t.achievementsTitle}</Text>
           <View style={styles.achievementsGrid}>
             {[t.achFirst, t.achPerfect, t.achMarathon, t.achExplorer].map((name, idx) => (
               <View key={idx} style={styles.achievement}>
-                <View style={styles.achievementIcon} />
-                <Text style={styles.achievementName}>{name}</Text>
+                <View style={styles.achievementIcon} /><Text style={styles.achievementName}>{name}</Text>
               </View>
             ))}
           </View>
-
           <Text style={styles.sectionTitle}>{t.settingsTitle}</Text>
           <View style={styles.settingsList}>
             <Pressable style={styles.settingItem} onPress={changeLanguage}>
-              <Text style={styles.settingText}>{t.settingLang}</Text>
-              <Text style={styles.settingArrow}>›</Text>
+              <Text style={styles.settingText}>{t.settingLang}</Text><Text style={styles.settingArrow}>›</Text>
             </Pressable>
           </View>
-
           <View style={styles.dangerZone}>
             <Pressable style={styles.dangerBtn} onPress={() => {
               setLang(null); setNickname(''); setNicknameInput(''); setCurrentScreen('lang');
@@ -248,7 +219,7 @@ const styles = StyleSheet.create({
   actionBtnText: { color: '#000', fontSize: 17, fontWeight: '600' },
   actionBtnTextDisabled: { color: '#000' },
   input: { width: '100%', padding: 20, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 20, color: COLORS.text, fontSize: 18, fontWeight: '500', textAlign: 'center', marginBottom: 24 },
-  topBar: { position: 'absolute', top: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  topBar: { position: 'absolute', top: Platform.OS === 'web' ? 20 : 50, right: 20, flexDirection: 'row', alignItems: 'center', gap: 10 },
   dawBtn: { paddingVertical: 8, paddingHorizontal: 14, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.borderLight, borderRadius: 12 },
   dawBtnText: { color: COLORS.text, fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
   profileIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.card, alignItems: 'center', justifyContent: 'center' },
