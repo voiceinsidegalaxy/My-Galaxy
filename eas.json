@@ -1,19 +1,12 @@
 {
-  "cli": {
-    "version": ">= 5.0.0",
-    "appVersionSource": "remote"
-  },
   "build": {
-    "production": {
-      "android": {
-        "buildType": "apk"
-      }
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
     },
     "preview": {
-      "ios": {
-        "simulator": false,
-        "distribution": "internal"
-      }
-    }
+      "distribution": "internal"
+    },
+    "production": {}
   }
 }
