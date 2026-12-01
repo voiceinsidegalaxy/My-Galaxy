@@ -1,4 +1,4 @@
-name: Build Unsigned iOS IPA
+name: Build Unsigned iOS IPA (Expo)
 
 on:
   workflow_dispatch: # Запуск вручную кнопкой на GitHub
@@ -11,10 +11,29 @@ jobs:
       - name: Скачать код
         uses: actions/checkout@v4
 
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Установить зависимости проекта
+        run: npm install
+
+      - name: Сгенерировать нативный проект iOS (Prebuild)
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Установить CocoaPods зависимости
+        run: |
+          cd ios
+          pod install
+
       - name: Собрать проект без подписи
         run: |
-          xcodebuild -project ИмяВашегоПроекта.xcodeproj \
-            -scheme ИмяВашейСхемы \
+          cd ios
+          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -23,11 +42,11 @@ jobs:
       - name: Упаковать в .ipa
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
+          cp -r ios/build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r unsigned_app.ipa Payload
 
       - name: Загрузить готовый .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: ios-unsigned-ipa
+          name: My-Galaxy-unsigned-ipa
           path: unsigned_app.ipa
