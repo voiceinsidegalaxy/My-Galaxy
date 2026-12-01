@@ -1,52 +1,39 @@
-name: Build Unsigned iOS IPA (Expo)
+name: Build iOS IPA
 
 on:
-  workflow_dispatch: # Запуск вручную кнопкой на GitHub
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: macos-latest
 
     steps:
-      - name: Скачать код
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Установить Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Установить зависимости проекта
+      - name: Install dependencies
         run: npm install
 
-      - name: Сгенерировать нативный проект iOS (Prebuild)
-        run: npx expo prebuild --platform ios --no-install
+      - name: Install EAS CLI
+        run: npm install -g eas-cli
 
-      - name: Установить CocoaPods зависимости
-        run: |
-          cd ios
-          pod install
+      - name: Setup Expo
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Собрать проект без подписи
-        run: |
-          cd ios
-          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -n 1)
-          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
-          xcodebuild -workspace "$WORKSPACE" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO
+      - name: Build iOS (Development)
+        run: eas build --platform ios --profile development --non-interactive
 
-      - name: Упаковать в .ipa
-        run: |
-          mkdir -p Payload
-          cp -r ios/build/Build/Products/Release-iphoneos/*.app Payload/
-          zip -r unsigned_app.ipa Payload
-
-      - name: Загрузить готовый .ipa
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: My-Galaxy-unsigned-ipa
-          path: unsigned_app.ipa
+          name: My-Galaxy-iOS
+          path: "*.ipa"
